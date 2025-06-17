@@ -1,0 +1,8 @@
+
+{
+	"name": "Example Devcontainer",
+	"dockerComposeFile": "docker-compose.yaml",
+	"service": "devcontainer",
+	"workspaceFolder": "/workspace",
+	"initializeCommand": "bash .devcontainer/init_compose_project_name.sh ${localWorkspaceFolder}"
+}

@@ -1,0 +1,9 @@
+services:
+  devcontainer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${COMPOSE_PROJECT_NAME}:latest
+    volumes:
+        - ..:/workspace:cached
+    command: sleep infinity
