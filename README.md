@@ -10,14 +10,13 @@ By default, Docker Compose uses the folder name as the project name. Open the sa
 - Monorepo sub-folders collide  
 - Multiple devs on one server stomp each other’s containers
 
+
 ## 💡 Solution
 
-A tiny shell script, `init_compose_project_name.sh`, sanitizes `${localWorkspaceFolder}` into a valid `COMPOSE_PROJECT_NAME`:
+The script `init_compose_project_name.sh` now uses two functions:
 
-1. Strip leading `/`, convert `/` → `_`  
-2. Lowercase and remove invalid chars  
-3. Ensure it starts with a letter/number  
-4. Write `COMPOSE_PROJECT_NAME=<sanitized>` to `.devcontainer/.env`
+1. `sanitize_dev_container_name`: Sanitizes `${localWorkspaceFolder}` into a valid `COMPOSE_PROJECT_NAME` (strips leading `/`, replaces `/` with `_`, lowercases, removes invalid chars, ensures it starts with a letter/number).
+2. `upsert_compose_project_name`: Updates or adds `COMPOSE_PROJECT_NAME` in `.devcontainer/.env` without touching other entries.
 
 Docker Compose then picks up this `.env`, giving each clone its own project name.
 
@@ -32,10 +31,12 @@ Docker Compose then picks up this `.env`, giving each clone its own project name
      "workspaceFolder": "/workspace",
      "initializeCommand": "bash .devcontainer/init_compose_project_name.sh ${localWorkspaceFolder}"
    }
+   ```
 2. **Sanitization script**  
     ```bash
-    # …sanitize $1 into $dev_container_name…
-    echo "COMPOSE_PROJECT_NAME=$dev_container_name" > .devcontainer/.env
+    dev_container_name="$(sanitize_dev_container_name "$1")"
+    upsert_compose_project_name ".devcontainer/.env" "$dev_container_name"
+    ```
 3. **Docker Compose**  
     ```yaml
     services:
@@ -47,6 +48,7 @@ Docker Compose then picks up this `.env`, giving each clone its own project name
             volumes:
             - ..:/workspace:cached
             command: sleep infinity
+    ```
 Now run `docker compose up` (or VS Code “Reopen in Container”) - each clone gets a unique name.
 
 ## 📂 When to Use
@@ -66,3 +68,4 @@ Now run `docker compose up` (or VS Code “Reopen in Container”) - each clone 
 │   └── init_compose_project_name.sh
 ├── .gitignore
 └── README.md
+```
